@@ -4,8 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CB Cluster DX — Real-time DX Spots for iOS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&family=DM+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts.css">
 <style>
 :root {
   --sky:    #e8f4fd;
@@ -253,12 +252,6 @@ nav {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-}
-.hero-note::before {
-  content: '★★★★★';
-  color: var(--gold);
-  font-size: 0.7rem;
-  letter-spacing: 0.05em;
 }
 
 /* Hero right — decorative panel */
@@ -806,7 +799,7 @@ footer {
       </a>
       <a href="#features" class="btn-secondary">Learn more →</a>
     </div>
-    <div class="hero-note">Rated 5 stars · $3.99 · iPhone &amp; iPad</div>
+    <div class="hero-note">$3.99 · iPhone &amp; iPad</div>
   </div>
 
   <div class="hero-right">
@@ -1049,8 +1042,8 @@ footer {
     <div class="footer-copy">© 2026 pckucera.cz — Amateur Radio iOS Apps</div>
   </div>
   <div class="footer-links">
-    <a href="#">Privacy Policy</a>
-    <a href="#">Support</a>
+    <a href="privacy.html">Privacy Policy</a>
+    <a href="mailto:servis@pckucera.cz?subject=CB%20Cluster%20DX">Support</a>
     <a href="https://pckucera.cz" target="_blank">pckucera.cz</a>
     <a href="https://apps.apple.com/cz/app/dx-cluster-monitor/id6754661294?l=cs" target="_blank">App Store</a>
   </div>
@@ -1088,6 +1081,11 @@ function parseHamQTH(csv) {
   }).filter(Boolean);
 }
 
+// Data come from third parties (anyone can post a spot), so escape before inserting as HTML
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
 function renderTicker(spots) {
   const track = document.getElementById('tickerTrack');
   if (!spots.length) return;
@@ -1095,13 +1093,13 @@ function renderTicker(spots) {
   const all = [...spots, ...spots];
   track.innerHTML = all.map(s => `
     <span class="ticker-spot">
-      <span class="t-band" style="background:${bandColor(s.band)}22;color:${bandColor(s.band)};border:1px solid ${bandColor(s.band)}44">${s.band}</span>
-      <span class="t-call">${s.spotter}</span>
+      <span class="t-band" style="background:${bandColor(s.band)}22;color:${bandColor(s.band)};border:1px solid ${bandColor(s.band)}44">${esc(s.band)}</span>
+      <span class="t-call">${esc(s.spotter)}</span>
       <span class="t-sep">›</span>
-      <span class="t-freq">${s.freq}</span>
+      <span class="t-freq">${esc(s.freq)}</span>
       <span class="t-sep">·</span>
-      <strong style="color:rgba(255,255,255,0.85)">${s.dx}</strong>
-      ${s.comment ? `<span style="color:rgba(255,255,255,0.35)">${s.comment.substring(0,25)}</span>` : ''}
+      <strong style="color:rgba(255,255,255,0.85)">${esc(s.dx)}</strong>
+      ${s.comment ? `<span style="color:rgba(255,255,255,0.35)">${esc(s.comment.substring(0,25))}</span>` : ''}
     </span>
   `).join('');
 }
